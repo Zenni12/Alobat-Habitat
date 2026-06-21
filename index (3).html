@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Château Saint Roux — 11 juillet 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-1: #1b1b20;   /* gris-noir, haut */
+    --bg-2: #0e0e12;   /* milieu */
+    --bg-3: #050506;    /* profondeur, bords */
+    --glow: rgba(206, 188, 150, 0.13);
+    --white: #f6f4ef;
+    --white-soft: rgba(246, 244, 239, 0.62);
+    --white-faint: rgba(246, 244, 239, 0.30);
+    --accent: #c9b896;  /* champagne, seulement en filets */
+    --line: rgba(246, 244, 239, 0.16);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    min-height: 100svh;
+    background: var(--bg-3);
+    color: var(--white);
+    font-family: "Outfit", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ---- Fond : dégradé gris-noir + halo chaud comme une bougie ---- */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    background:
+      radial-gradient(120% 90% at 50% 32%, var(--glow), transparent 58%),
+      linear-gradient(168deg, var(--bg-1) 0%, var(--bg-2) 52%, var(--bg-3) 100%);
+  }
+
+  /* halo qui respire, très lentement */
+  .breathe {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background: radial-gradient(60% 45% at 50% 38%, rgba(206,188,150,0.10), transparent 62%);
+    animation: breathe 11s ease-in-out infinite;
+    will-change: opacity, transform;
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50%      { opacity: 1;   transform: scale(1.06); }
+  }
+
+  /* grain filmique */
+  .grain {
+    position: fixed;
+    inset: -50%;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* fil vertical, comme un voile suspendu */
+  .thread {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 13vh;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    transform: translateX(-50%);
+    opacity: 0;
+    z-index: 0;
+    animation: threadIn 2.4s ease 0.2s forwards;
+  }
+  @keyframes threadIn {
+    to { opacity: 0.5; }
+  }
+
+  /* ---- Mise en page ---- */
+  main {
+    position: relative;
+    z-index: 1;
+    width: min(820px, 88vw);
+    padding: 16vh 0 13vh;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(2.4rem, 6vh, 4.2rem);
+  }
+
+  /* ---- Slogan : la thèse de la page ---- */
+  .slogan {
+    font-family: "Marcellus", serif;
+    font-weight: 400;
+    font-style: normal;
+    line-height: 1.22;
+    letter-spacing: 0.015em;
+    font-size: clamp(2rem, 6vw, 4rem);
+    color: var(--white);
+    max-width: 18ch;
+  }
+  .slogan .line { display: block; }
+  .slogan .line + .line { margin-top: 0.18em; }
+  .slogan .w {
+    display: inline-block;
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(14px);
+    animation: rise 1.25s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  @keyframes rise {
+    to { opacity: 1; filter: blur(0); transform: translateY(0); }
+  }
+
+  /* ---- Bloc adresse : voilé, se révèle au survol/focus ---- */
+  .place {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    cursor: default;
+    color: var(--white);
+    opacity: 0;
+    animation: fadeIn 1.4s ease 1.9s forwards;
+    outline: none;
+    padding: 0.4rem 1rem;
+    border-radius: 2px;
+  }
+  /* la partie qui se floute / se révèle */
+  .veil {
+    filter: blur(4.5px);
+    opacity: 0.78;
+    transition: filter 0.9s cubic-bezier(.2,.7,.2,1),
+                opacity 0.9s ease,
+                letter-spacing 0.9s ease,
+                transform 0.9s ease;
+  }
+  .place:hover .veil,
+  .place:focus-visible .veil,
+  .place.revealed .veil {
+    filter: blur(0);
+    opacity: 1;
+  }
+  .place:focus-visible {
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  .place .eyebrow {
+    font-family: "Outfit", sans-serif;
+    font-weight: 300;
+    font-size: clamp(0.62rem, 1.5vw, 0.74rem);
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    color: var(--white-soft);
+    padding-left: 0.42em; /* compense le tracking */
+  }
+  .place .name {
+    font-family: "Marcellus", serif;
+    font-weight: 400;
+    font-size: clamp(1.5rem, 4.4vw, 2.35rem);
+    letter-spacing: 0.04em;
+    transition: letter-spacing 0.9s cubic-bezier(.2,.7,.2,1);
+  }
+  .place:hover .name,
+  .place:focus-visible .name,
+  .place.revealed .name {
+    letter-spacing: 0.10em;
+  }
+  .place .addr {
+    font-family: "Outfit", sans-serif;
+    font-weight: 300;
+    font-size: clamp(0.78rem, 2vw, 0.92rem);
+    letter-spacing: 0.16em;
+    line-height: 1.85;
+    color: var(--white-soft);
+    text-transform: uppercase;
+  }
+
+  /* ---- Date : l'ancre ---- */
+  .when {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.05rem;
+    opacity: 0;
+    animation: fadeIn 1.4s ease 2.5s forwards;
+  }
+  .when .rule {
+    width: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--accent), transparent);
+    animation: drawRule 1.6s ease 2.7s forwards;
+  }
+  @keyframes drawRule {
+    to { width: clamp(60px, 16vw, 120px); }
+  }
+  .when .date {
+    font-family: "Marcellus", serif;
+    font-weight: 500;
+    font-style: normal;
+    font-size: clamp(1.6rem, 4.8vw, 2.7rem);
+    letter-spacing: 0.05em;
+    color: var(--white);
+  }
+  .when .time {
+    font-family: "Outfit", sans-serif;
+    font-weight: 300;
+    font-size: clamp(0.66rem, 1.6vw, 0.8rem);
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--white-soft);
+    padding-left: 0.34em;
+    margin-top: -0.1rem;
+  }
+  .when .kicker {
+    font-family: "Outfit", sans-serif;
+    font-weight: 300;
+    font-size: clamp(0.58rem, 1.4vw, 0.68rem);
+    letter-spacing: 0.46em;
+    text-transform: uppercase;
+    color: var(--white-faint);
+    padding-left: 0.46em;
+  }
+
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  /* ---- Logo de marque, en bas à droite ---- */
+  .brand {
+    position: fixed;
+    right: clamp(18px, 3vw, 38px);
+    bottom: clamp(18px, 3vw, 34px);
+    z-index: 2;
+    width: clamp(112px, 14vw, 168px);
+    height: auto;
+    opacity: 0;
+    animation: fadeIn 1.6s ease 3s forwards;
+    transition: opacity 0.4s ease, transform 0.6s cubic-bezier(.2,.7,.2,1);
+  }
+  .brand:hover { transform: translateY(-2px); }
+
+  /* ---- Accessibilité : mouvement réduit ---- */
+  @media (prefers-reduced-motion: reduce) {
+    .breathe, .thread { animation: none; }
+    .thread { opacity: 0.4; }
+    .slogan .w, .place, .when { animation: none; opacity: 1; filter: none; transform: none; }
+    .when .rule { animation: none; width: clamp(60px, 16vw, 120px); }
+    .veil { transition: filter 0.4s ease, opacity 0.4s ease; }
+    .brand { animation: none; opacity: 1; }
+  }
+
+  /* ---- Responsive ---- */
+
+  /* tablettes / petits écrans */
+  @media (max-width: 760px) {
+    main { width: 90vw; padding: 14vh 0 16vh; gap: clamp(2rem, 5vh, 3.2rem); }
+  }
+
+  /* téléphones */
+  @media (max-width: 560px) {
+    .veil { filter: blur(3px); }              /* voile plus léger pour rester lisible */
+    main { width: 92vw; padding: 13vh 0 18vh; }
+    .slogan { line-height: 1.2; }
+    .place .addr { letter-spacing: 0.12em; }
+    /* le logo rétrécit et garde ses distances dans le coin */
+    .brand { width: clamp(96px, 30vw, 132px); right: 16px; bottom: 16px; }
+  }
+
+  /* très petits téléphones */
+  @media (max-width: 380px) {
+    .slogan { font-size: clamp(1.65rem, 8vw, 2.1rem); max-width: 100%; }
+    .place .name { letter-spacing: 0.03em; }
+    main { padding-bottom: 20vh; }
+  }
+
+  /* écrans bas en mode paysage : on compacte la hauteur */
+  @media (max-height: 520px) and (orientation: landscape) {
+    main { padding: 9vh 0 9vh; gap: 1.6rem; }
+    .thread { height: 9vh; }
+    .brand { width: clamp(90px, 12vw, 120px); }
+  }
+</style>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="breathe" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main>
+    <h1 class="slogan" id="slogan" aria-label="Ce que vous ressentez vaut plus que ce que vous voyez">
+      <span class="line">«&nbsp;Ce que vous ressentez</span>
+      <span class="line">vaut plus que ce que vous voyez&nbsp;»</span>
+    </h1>
+
+    <div class="place" tabindex="0" role="group" aria-label="Rendez-vous à l'adresse : Château Saint Roux, RD17, Route de la Garde-Freinet, 83340 Le Cannet-des-Maures">
+      <span class="eyebrow">Rendez-vous à l'adresse</span>
+      <span class="veil">
+        <span class="name">Château Saint Roux</span>
+        <span class="addr">RD17, Route de la Garde-Freinet<br>83340 Le Cannet-des-Maures</span>
+      </span>
+    </div>
+
+    <div class="when">
+      <span class="rule" aria-hidden="true"></span>
+      <span class="date">Le 11 juillet 2026</span>
+      <span class="time">À partir de 15h</span>
+    </div>
+  </main>
+
+  <script>
+    // Slogan : révélation mot par mot, sur deux lignes
+    (function () {
+      var el = document.getElementById('slogan');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var lines = el.querySelectorAll('.line');
+      var idx = 0;
+      lines.forEach(function (line) {
+        var words = line.textContent.split(' ');
+        line.textContent = '';
+        words.forEach(function (word) {
+          var span = document.createElement('span');
+          span.className = 'w';
+          span.textContent = word;
+          if (reduce) {
+            span.style.animation = 'none';
+            span.style.opacity = 1;
+            span.style.filter = 'none';
+            span.style.transform = 'none';
+          } else {
+            span.style.animationDelay = (0.25 + idx * 0.085) + 's';
+          }
+          line.appendChild(span);
+          line.appendChild(document.createTextNode(' '));
+          idx++;
+        });
+      });
+    })();
+
+    // Adresse : sur écran tactile, révélation au toucher
+    (function () {
+      var place = document.querySelector('.place');
+      var isTouch = window.matchMedia('(hover: none)').matches;
+      if (isTouch) {
+        place.addEventListener('click', function () {
+          place.classList.toggle('revealed');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
